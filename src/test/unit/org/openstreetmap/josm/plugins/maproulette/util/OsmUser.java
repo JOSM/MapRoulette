@@ -25,9 +25,6 @@ public @interface OsmUser {
         @Override
         public void afterEach(ExtensionContext context) {
             UserIdentityManager.getInstance().setAnonymous();
-            OsmConnection.setOAuthAccessTokenFetcher(url -> {
-                throw new IllegalStateException("Use @OSMUser");
-            });
             Config.getPref().put("osm-server.auth-method", null);
         }
 

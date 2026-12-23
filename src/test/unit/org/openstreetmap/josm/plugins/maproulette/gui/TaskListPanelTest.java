@@ -2,6 +2,8 @@
 package org.openstreetmap.josm.plugins.maproulette.gui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.event.ActionEvent;
 import java.util.concurrent.ExecutionException;
@@ -10,7 +12,10 @@ import javax.swing.Action;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JMenuItem;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JViewport;
 
 import org.junit.jupiter.api.Test;
 import org.openstreetmap.josm.data.Bounds;
@@ -44,9 +49,7 @@ public class TaskListPanelTest {
      * @param ignoreType The ignore action to use
      */
     public static void fireIgnoreAction(TaskListPanel panel, IgnoreAction.IgnoreType ignoreType) {
-        final var table = ((JTable) ((JComponent) ((JComponent) ((JComponent) panel
-                .getComponent(1 /* The scroll pane */)).getComponent(0 /* The viewport */))
-                        .getComponent(0 /* A panel */)).getComponent(2 /* The table */));
+        final var table = getTable(panel);
         final var menu = table.getComponentPopupMenu();
         final var menuItem = (JMenuItem) switch (ignoreType) {
         case IGNORE_TASK -> menu.getComponent(2);
@@ -56,6 +59,16 @@ public class TaskListPanelTest {
         final var action = menuItem.getAction();
         assertEquals(ignoreType.getButtonText(), action.getValue(Action.NAME));
         action.actionPerformed(new ActionEvent(menuItem, 0, "ignore"));
+    }
+
+    @Test
+    void testNonRegression24727() {
+        final var panel = new TaskListPanel();
+        final var table = getTable(panel);
+        final int invalidRow = table.getRowCount();
+        MainApplication.getLayerManager().addLayer(new OsmDataLayer(new DataSet(), "testNonRegression24727", null));
+        table.getSelectionModel().setSelectionInterval(invalidRow, invalidRow);
+        assertTrue(panel.getSelected().isEmpty());
     }
 
     @Test
@@ -90,5 +103,12 @@ public class TaskListPanelTest {
         assertEquals("org.openstreetmap.josm.plugins.maproulette.gui.task.list.TaskListPanel$DownloadDataAction",
                 action.getClass().getName());
         return action;
+    }
+
+    private static JTable getTable(TaskListPanel panel) {
+        final JScrollPane scrollPane = assertInstanceOf(JScrollPane.class, panel.getComponent(1));
+        final JViewport viewPort =  assertInstanceOf(JViewport.class, scrollPane.getComponent(0));
+        final JPanel panel2 = assertInstanceOf(JPanel.class, viewPort.getComponent(0));
+        return assertInstanceOf(JTable.class, panel2.getComponent(2));
     }
 }

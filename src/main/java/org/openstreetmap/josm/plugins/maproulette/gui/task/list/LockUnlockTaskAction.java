@@ -154,6 +154,9 @@ final class LockUnlockTaskAction extends JosmAction {
         if (this.table != null && !this.table.getSelectionModel().isSelectionEmpty()) {
             super.setEnabled(true);
             for (var i : this.table.getSelectedRows()) {
+                if (i >= this.table.getRowCount()) {
+                    continue;
+                }
                 final var index = this.table.getRowSorter().convertRowIndexToModel(i);
                 final var point = ((TaskTableModel) this.table.getModel()).get(index);
                 if (ModifiedObjects.getLockedTask(point.id()) == null) {

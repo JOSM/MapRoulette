@@ -216,6 +216,9 @@ public final class TaskListPanel extends ToggleDialog
         final var selected = this.table.getSelectedRows();
         final var set = new HashSet<TaskClusteredPoint>(selected.length);
         for (var i : selected) {
+            if (i >= this.table.getRowCount()) {
+                continue;
+            }
             set.add((TaskClusteredPoint) this.table.getValueAt(i, 0));
         }
         return set;
