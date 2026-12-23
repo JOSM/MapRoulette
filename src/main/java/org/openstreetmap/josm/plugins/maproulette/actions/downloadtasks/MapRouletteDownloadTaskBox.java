@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import org.openstreetmap.josm.actions.downloadtasks.AbstractDownloadTask;
 import org.openstreetmap.josm.actions.downloadtasks.DownloadParams;
 import org.openstreetmap.josm.data.Bounds;
+import org.openstreetmap.josm.plugins.maproulette.MapRouletteException;
 import org.openstreetmap.josm.plugins.maproulette.util.ExceptionDialogUtil;
 import org.openstreetmap.josm.gui.MainApplication;
 import org.openstreetmap.josm.gui.PleaseWaitRunnable;
@@ -27,6 +28,7 @@ import org.openstreetmap.josm.plugins.maproulette.api.model.TaskClusteredPoint;
 import org.openstreetmap.josm.plugins.maproulette.api_caching.TaskCache;
 import org.openstreetmap.josm.plugins.maproulette.config.MapRouletteConfig;
 import org.openstreetmap.josm.plugins.maproulette.gui.layer.MapRouletteClusteredPointLayer;
+import org.openstreetmap.josm.tools.bugreport.BugReport;
 
 /**
  * A download task for MapRoulette data
@@ -103,6 +105,8 @@ public class MapRouletteDownloadTaskBox extends AbstractDownloadTask<TaskCluster
                 final var transferException = new OsmTransferException(e);
                 transferException.setUrl(MapRouletteConfig.getBaseUrl());
                 throw transferException;
+            } catch (MapRouletteException e) {
+                BugReport.intercept(e).warn();
             }
         }
 

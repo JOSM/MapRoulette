@@ -13,6 +13,7 @@ import java.util.TreeMap;
 import jakarta.json.Json;
 import javax.swing.text.html.Option;
 
+import org.openstreetmap.josm.plugins.maproulette.MapRouletteException;
 import org.openstreetmap.josm.plugins.maproulette.api.enums.TaskStatus;
 import org.openstreetmap.josm.plugins.maproulette.api.model.ClusteredPoint;
 import org.openstreetmap.josm.plugins.maproulette.api.model.Task;
@@ -63,7 +64,7 @@ public final class TaskAPI {
      */
     public static ClusteredPoint[] box(double minLon, double minLat, double maxLon, double maxLat, int limit, int page,
             boolean excludeLocked, String sort, String order, boolean includeTotal, boolean includeGeometries,
-            boolean includeTags) throws IOException {
+            boolean includeTags) throws IOException, MapRouletteException {
         Map<String, String> query = new TreeMap<>();
         if (limit > 0) {
             query.put("limit", String.valueOf(limit));
@@ -93,9 +94,8 @@ public final class TaskAPI {
                 query);
         try (var inputstream = client.connect().getContent()) {
             return (ClusteredPoint[]) ClusteredPointParser.parse(inputstream);
-        } catch (Exception e) {
-            BugReport.intercept(e).put("uri", client.getURL().toExternalForm()).warn();
-            return new ClusteredPoint[0];
+        } catch (RuntimeException e) {
+            throw new MapRouletteException(client.getURL().toExternalForm(), e);
         } finally {
             client.disconnect();
         }

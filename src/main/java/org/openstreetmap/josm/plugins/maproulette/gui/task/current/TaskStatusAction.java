@@ -33,6 +33,7 @@ import org.openstreetmap.josm.gui.tagging.ac.AutoCompComboBox;
 import org.openstreetmap.josm.gui.widgets.JosmTextArea;
 import org.openstreetmap.josm.gui.widgets.QuadStateCheckBox;
 import org.openstreetmap.josm.plugins.maproulette.api.enums.TaskStatus;
+import org.openstreetmap.josm.plugins.maproulette.api.model.Challenge;
 import org.openstreetmap.josm.plugins.maproulette.api.model.Task;
 import org.openstreetmap.josm.plugins.maproulette.api_caching.ChallengeCache;
 import org.openstreetmap.josm.plugins.maproulette.api_caching.TaskCache;
@@ -194,15 +195,15 @@ class TaskStatusAction extends CurrentTaskPanel.InnerAction {
     }
 
     private ModifiedTask getModifiedTask(Task task) {
-        final var panel = new JPanel(new GridBagLayout());
-        final var comment = new JosmTextArea();
-        final var tagBox = new AutoCompComboBox<String>();
-        final var reviewRequested = new QuadStateCheckBox(tr("Request Review"), QuadStateCheckBox.State.UNSET,
+        final JPanel panel = new JPanel(new GridBagLayout());
+        final JosmTextArea comment = new JosmTextArea();
+        final AutoCompComboBox<String> tagBox = new AutoCompComboBox<String>();
+        final QuadStateCheckBox reviewRequested = new QuadStateCheckBox(tr("Request Review"), QuadStateCheckBox.State.UNSET,
                 QuadStateCheckBox.State.SELECTED, QuadStateCheckBox.State.UNSET, QuadStateCheckBox.State.NOT_SELECTED);
         comment.setRows(4);
         comment.setColumns(25);
         try {
-            final var challenge = ChallengeCache.challenge(task.parentId());
+            final Challenge challenge = ChallengeCache.challenge(task.parentId());
             if (challenge.extra().preferredTags() != null) {
                 tagBox.getModel().addAllElements(Arrays.asList(challenge.extra().preferredTags().split(",")));
             }
@@ -215,12 +216,18 @@ class TaskStatusAction extends CurrentTaskPanel.InnerAction {
         panel.add(tagBox, GBC.eol().fill(GBC.HORIZONTAL));
         panel.add(reviewRequested, GBC.eol().anchor(GBC.LINE_START));
 
-        var selection = ConditionalOptionPaneUtil.showOptionDialog("maproulette.task.feedback",
+        final int selection = ConditionalOptionPaneUtil.showOptionDialog("maproulette.task.feedback",
                 MainApplication.getMainFrame(), panel, tr("Task Feedback"), JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.QUESTION_MESSAGE, null, null);
         if (selection == JOptionPane.OK_OPTION) {
+            Boolean review = null;
+            if (reviewRequested.getState() == QuadStateCheckBox.State.SELECTED) {
+                review = Boolean.TRUE;
+            } else if (reviewRequested.getState() == QuadStateCheckBox.State.UNSET) {
+                review = Boolean.FALSE;
+            }
             return new ModifiedTask(task, this.status, comment.getText().trim().isEmpty() ? null : comment.getText(),
-                    tagBox.getText().trim().isEmpty() ? null : tagBox.getText(), null,
+                    tagBox.getText().trim().isEmpty() ? null : tagBox.getText(), review,
                     CurrentTaskPanel.getSelections(this.currentDocumentProvider.get()));
         }
         return null;

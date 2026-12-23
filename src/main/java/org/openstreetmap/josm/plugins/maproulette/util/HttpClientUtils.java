@@ -4,12 +4,14 @@ package org.openstreetmap.josm.plugins.maproulette.util;
 import java.io.UncheckedIOException;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import jakarta.annotation.Nonnull;
 import org.openstreetmap.josm.plugins.maproulette.api.UnauthorizedException;
 import org.openstreetmap.josm.tools.HttpClient;
 
@@ -85,7 +87,9 @@ public final class HttpClientUtils {
      * @return The parameters to send the server
      */
     private static String query(Map<String, String> queryParameters) {
-        return queryParameters.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue())
+        return queryParameters.entrySet().stream()
+                .map(entry -> URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8)
+                        + "=" + URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8))
                 .collect(Collectors.joining("&", "?", ""));
     }
 
@@ -129,7 +133,7 @@ public final class HttpClientUtils {
      * @return The client to use
      * @throws UnauthorizedException if the user hasn't logged in to MapRoulette
      */
-    public static HttpClient post(String url, Map<String, String> queryParameters) throws UnauthorizedException {
+    public static HttpClient post(@Nonnull String url, @Nonnull Map<String, String> queryParameters) throws UnauthorizedException {
         var client = HttpClient.create(safeUrl(url, Collections.emptyMap()), "POST");
         client.setRequestBody(query(queryParameters).substring(1).getBytes(StandardCharsets.UTF_8));
         sign(client);

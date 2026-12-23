@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
+import org.openstreetmap.josm.plugins.maproulette.MapRouletteException;
 import org.openstreetmap.josm.plugins.maproulette.api.TaskAPI;
 import org.openstreetmap.josm.plugins.maproulette.api.enums.TaskStatus;
 import org.openstreetmap.josm.plugins.maproulette.api.model.ClusteredPoint;
@@ -22,7 +23,7 @@ import org.openstreetmap.josm.plugins.maproulette.util.MapRouletteConfig;
 @MapRouletteConfig
 class ClusteredPointParserTest {
     @Test
-    void testTask136226437() throws IOException {
+    void testTask136226437() throws IOException, MapRouletteException {
         final var box = TaskAPI.box(-108.4962538, 39.082404, -108.4962538, 39.082404, 1_000, 0, true, null, null, false,
                 true, true);
         assertEquals(1, box.length);

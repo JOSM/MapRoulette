@@ -9,10 +9,13 @@ import static org.openstreetmap.josm.plugins.maproulette.util.HttpClientUtils.po
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
+import jakarta.annotation.Nullable;
 import org.openstreetmap.josm.plugins.maproulette.api.model.TaskBundle;
 
 import jakarta.annotation.Nonnull;
@@ -46,8 +49,13 @@ public final class BundleAPI {
      * @throws IOException if there was a problem communicating with the server
      */
     @Nonnull
-    public static TaskBundle createBundle(TaskBundle bundle) throws IOException {
-        final var client = post(getBaseUrl() + PATH, null); // fixme add body
+    public static TaskBundle createBundle(@Nullable TaskBundle bundle) throws IOException {
+        Map<String, String> body = bundle == null ? Collections.emptyMap() : new HashMap<>();
+        // FIXME: Body needs to be created. Not worth doing while the MR API doesn't allow authenticated access.
+        if (true) {
+            throw new UnsupportedOperationException("Not implemented yet");
+        }
+        final var client = post(getBaseUrl() + PATH, body);
         try {
             try (var inputStream = client.connect().getContent()) {
                 return parseBundle(inputStream);
